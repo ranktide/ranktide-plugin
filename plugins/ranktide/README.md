@@ -24,7 +24,7 @@ The first time your agent uses a Ranktide tool, follow the sign-in prompt to con
 In Claude Code, install the plugin from this marketplace:
 
 ```text
-/plugin install ranktide --marketplace chrisedington/ranktide-plugin
+/plugin install ranktide --marketplace ranktide/ranktide-plugin
 ```
 
 To check the connection without using credits, ask: "Use Ranktide to check my connection and list my projects."
