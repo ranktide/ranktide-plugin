@@ -44,8 +44,6 @@
       "Suggest prompts to track in AI answers for my business and show me the cost.",
       "Which sources and competitors appear in my saved AI answers?"
     ],
-    "supportURL": "https://ranktide.io/support",
-    "composerIcon": "./.claude-plugin/icon.png",
-    "logo": "./.claude-plugin/icon.png"
+    "supportURL": "https://ranktide.io/support"
   }
 }

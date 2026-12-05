@@ -19,7 +19,7 @@
     "rank-tracking",
     "local-seo"
   ],
-  "logo": ".claude-plugin/icon.png",
+  "logo": "https://ranktide.io/android-chrome-512x512.png",
   "skills": "skills",
   "mcpServers": ".mcp.json"
 }
