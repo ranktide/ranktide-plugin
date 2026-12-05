@@ -45,7 +45,7 @@
       "Which sources and competitors appear in my saved AI answers?"
     ],
     "supportURL": "https://ranktide.io/support",
-    "composerIcon": "./assets/icon.png",
-    "logo": "./assets/icon.png"
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
   }
 }
