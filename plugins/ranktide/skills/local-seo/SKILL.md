@@ -38,7 +38,9 @@ Deliver through the `seo-report` skill, saving with `skill: "local-seo"`. If tha
 - `get_business_profile`: the full profile for one business (hours, rating breakdown) when the `search_local_businesses` row isn't enough.
 - `get_business_reviews`: reviews with ratings, text, and whether the owner replied. Queued: a `processing` response returns a `taskId` — call again with it after 30-60 seconds, at no extra cost.
 - `draft_review_replies`: drafts replies to a tracked business's unanswered Google reviews and saves them to its reply inbox in Ranktide. Only for a tracker with its Business Profile linked in the app; pass the tracker's `trackerId` and, optionally, review `id`s from `get_local_reviews`. It never posts: the owner edits and approves each reply in the app. Reviews that raise a safety, legal or health issue, contain personal data or are very serious come back as `writeYourself` and are not drafted. Each draft is one small model call, about 2 credits, or none on the workspace's own AI account.
-- `get_local_rank_grid`: rank at every point of a grid around a coordinate, with each point's result count and #1 business. One search per point: 3x3 is 9 searches, 5x5 is 25, 7x7 is 49 and 9x9 is 81. Start with 3x3; go bigger only when the service area is genuinely wide. The organization's plan caps the grid size: a bigger grid is refused with `PLAN_LIMIT_REACHED`, which names the plan that scans it. Don't retry it; run the largest size the plan allows, or tell the user.
+- `get_local_tracker`, `create_local_tracker`, `run_local_rank_check`: the businesses tracked in Local SEO, the same trackers the app checks. `create_local_tracker` adds a business with its keywords and grid; it uses no credits, runs no check, and returns the existing tracker (`created: false`) when the business is already tracked. `run_local_rank_check` checks every keyword at every point, within the `maxCostCredits` the user approved. `get_local_tracker` lists the trackers, and for one tracker returns the latest check's rank per point, each point's #1 business (`topResult`) and the area's leaders. The check is saved to Local SEO with its history, so the user sees it in the app.
+- `get_local_rank_grid`: a one-off grid around a coordinate that isn't saved to Local SEO, with each point's rank, result count and #1 business. Use it for a business the user doesn't want to track, such as a prospect or a competitor.
+- Both cost one search per point and keyword: 3x3 is 9 searches, 5x5 is 25, 7x7 is 49 and 9x9 is 81. Start with 3x3; go bigger only when the service area is genuinely wide. The organization's plan caps the grid size: a bigger grid is refused with `PLAN_LIMIT_REACHED`, which names the plan that scans it. Don't retry it; use the largest size the plan allows, or tell the user.
 - `get_google_business_questions`: Q&A on the profile (accepts `cid`/`placeId`).
 - `get_business_updates`: posts published on the profile, with dates.
 - `list_business_categories`: valid category slugs for `search_local_businesses`.
@@ -50,7 +52,7 @@ Deliver through the `seo-report` skill, saving with `skill: "local-seo"`. If tha
 3. Compare the user's listing against the top two competitors: primary category, additional categories, review count, hours completeness, photo count, claimed status. `search_local_businesses` rows usually carry all of this; use `get_business_profile` for what they lack.
 4. Sanity-check each listing's website link (`url`/`contact_url` in the rows): it should deep-link to that location's page on the project domain, not a homepage or a stale domain. For broader on-page work, hand off to `run_site_audit`.
 5. Call `get_business_reviews` for the user and the strongest competitor. Look at review volume, recency, average rating, and how many reviews got an owner reply.
-6. Run `get_local_rank_grid` for the main keyword, and for each further keyword the user gave (same grid, same center; state the cost first). Use the grid to separate "ranks at the storefront only" from "ranks across the service area", and each point's `topResult` to name who wins where the target doesn't.
+6. Check the map rankings for the main keyword and each further keyword the user gave, stating the cost first. For the user's own business, or any business they want to track, use its tracker: `get_local_tracker` shows whether it's already tracked, `create_local_tracker` adds it when it isn't, then `run_local_rank_check` with the approved cost, and `get_local_tracker` about once a minute until the check finishes. For a one-off look at a business they don't track, run `get_local_rank_grid` per keyword instead (same grid, same center). Use the grid to separate "ranks at the storefront only" from "ranks across the service area", and each point's `topResult` to name who wins where the target doesn't.
 7. Add `get_google_business_questions` and `get_business_updates` when the profile basics are already competitive and the gap is engagement rather than setup.
 8. Turn the evidence into a prioritized list. Category and claim problems outrank posting cadence every time.
 9. When unanswered reviews are part of the gap and the business's Business Profile is linked to a tracker, offer to draft replies with `draft_review_replies` when the tool is listed (state the cost first). Then tell the user the drafts are waiting in the Reviews tab's "To answer" view, where the owner edits and approves each one before it goes to Google. Never write a reply as if it were posted, and never post or promise to post one yourself.
@@ -82,19 +84,16 @@ Sections in this order:
 
 Local rank trackers (SE Ranking, Local Falcon, BrightLocal) all draw the same picture: numbered circles laid out as the grid, colored by position, with the storefront marked. Reproduce that picture so readers who know those tools recognize it. The figure carries two things: the grid's data, which the viewer draws as a live Google Map, and an inline SVG drawing of the same grid, which readers see in print, in an exported PDF, and wherever the map cannot load.
 
-**Value per point.** With one keyword, the rank. With several keywords, the average position across them as a decimal with one place (3.5), the way SE Ranking collapses many keywords into one map. A keyword that searched a point and did not find the business (`rank` null, no `error`) counts as 21 in that point's average, so ranks 1 and not found average 11.0. A value over 20 prints as "20+", which only happens when no keyword found the business there. A keyword whose search failed at a point (`error: true`) has no position there: leave it out of that point's value and out of every stat below.
+**Value per point.** With one keyword, the rank. With several keywords, the average position across them as a decimal with one place (3.5), the way SE Ranking collapses many keywords into one map. A keyword that searched a point and did not find the business (`rank` null, no `error`) counts as 21 in that point's average, so ranks 1 and not found average 11.0. A value over 20 prints as "20+", which only happens when no keyword found the business there. A keyword whose search failed at a point (`error: true` from `get_local_rank_grid`, `status: "failed"` from `get_local_tracker`) has no position there: leave it out of that point's value and out of every stat below.
 
-**Color scale.** Fixed, never restyled per report:
+**Color scale.** The app's own key, fixed, never restyled per report:
 
-| Value     | Fill      | Number  |
-| --------- | --------- | ------- |
-| 1–3       | `#3F9D4E` | white   |
-| over 3–5  | `#8BC34A` | white   |
-| over 5–7  | `#F2C94C` | `#2A1E05` |
-| over 7–10 | `#F28C28` | white   |
-| over 10–15 | `#E23B3B` | white  |
-| over 15–20 | `#A31515` | white  |
-| not found | `#A3ADB8` | white   |
+| Value      | Fill      | Number |
+| ---------- | --------- | ------ |
+| 1–3        | `#16a34a` | white  |
+| over 3–10  | `#d97706` | white  |
+| over 10–20 | `#dc2626` | white  |
+| 20+        | `#64748b` | white  |
 
 **The SVG.** North up, west left, one circle per grid point on a 120-unit pitch with radius 22: the point at `row`, `col` sits at `cx` 60 + 120 × col, `cy` 80 + 120 × row, so an n×n grid is 120n wide and 120n + 40 tall. Set `width` so the drawing does not stretch to the column (the template already caps it at 100% on a phone), and print bigger text on the larger grids, which are drawn smaller:
 
@@ -105,14 +104,14 @@ Local rank trackers (SE Ranking, Local Falcon, BrightLocal) all draw the same pi
 | 7x7  | `0 0 840 880`    | 660     | 18         | 16         |
 | 9x9  | `0 0 1080 1120`  | 660     | 18         | 16         |
 
-Print the value inside each circle (bold, the value size above, centered with `text-anchor="middle"` and `dominant-baseline="central"`). Give the storefront circle (the middle one) a second ring: the same circle again with `fill="none"`, a 2px dark stroke, radius 27. Add an "N" label above the top row (`y` 18) and the spacing under the bottom row ("2 km between points", `y` 28 above the bottom of the `viewBox`), both at the label size and centered. Then a `figcaption` that lists every value as text in reading order, because a chart never carries a number that is not also written out. First row of a 3x3, for the agent to repeat:
+Print the value inside each circle (bold, the value size above, centered with `text-anchor="middle"` and `dominant-baseline="central"`). Give the storefront circle (the middle one) a second ring: the same circle again with `fill="none"`, a 2px dark stroke, radius 27. Add an "N" label above the top row (`y` 18) and the spacing under the bottom row in the grid's unit ("2 km between points" or "1 mi between points", `y` 28 above the bottom of the `viewBox`), both at the label size and centered. Then a `figcaption` that lists every value as text in reading order, because a chart never carries a number that is not also written out. First row of a 3x3, for the agent to repeat:
 
 ```html
 <svg viewBox="0 0 360 400" width="360" role="img" aria-label="Rank grid, 3 by 3, 2 km spacing">
 <text x="180" y="18" text-anchor="middle" font-size="12" fill="#8f8f8f">N</text>
-<circle cx="60" cy="80" r="22" fill="#3F9D4E"/><text x="60" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.0</text>
-<circle cx="180" cy="80" r="22" fill="#8BC34A"/><text x="180" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.5</text>
-<circle cx="300" cy="80" r="22" fill="#8BC34A"/><text x="300" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.5</text>
+<circle cx="60" cy="80" r="22" fill="#16a34a"/><text x="60" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.0</text>
+<circle cx="180" cy="80" r="22" fill="#d97706"/><text x="180" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.5</text>
+<circle cx="300" cy="80" r="22" fill="#d97706"/><text x="300" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.5</text>
 <!-- rows 2 and 3 at cy 200 and 320; the storefront (cx 180, cy 200) also gets: -->
 <circle cx="180" cy="200" r="27" fill="none" stroke="#0a0a0a" stroke-width="2"/>
 <text x="180" y="372" text-anchor="middle" font-size="12" fill="#8f8f8f">2 km between points</text>
@@ -134,13 +133,13 @@ The `figcaption` lists every value in reading order: "Average position across 2 
 
 ```html
 <figure data-widget="rank-grid">
-<script type="application/json">{"spacingKm":1,"keywords":[{"keyword":"italian restaurant","points":[{"row":0,"col":0,"lat":41.7918,"lng":-88.1714,"rank":3,"top":"La Sorella di Francesca"}]}]}</script>
+<script type="application/json">{"spacingKm":1.609344,"unit":"mi","keywords":[{"keyword":"italian restaurant","points":[{"row":0,"col":0,"lat":41.7918,"lng":-88.1714,"rank":3,"top":"La Sorella di Francesca"}]}]}</script>
 <svg …the drawing above…</svg>
 <figcaption>…</figcaption>
 </figure>
 ```
 
-Every point the tool returned goes in `points`: its `row` and `col`, `latitude` as `lat`, `longitude` as `lng`, `rank` (`null` when the business was not found there) and `topResult.title` as `top`. Leave out a point whose search failed (`error: true`); the viewer shows that keyword as "search failed" there. One entry in `keywords` per grid you ran, all with the same center and spacing. The block is data: no comments, no trailing commas, nothing computed.
+`spacingKm` is always in km. Add `"unit":"mi"` when the grid is in miles (a tracker's `distanceUnit`, or the user's own unit) and the map prints its spacing in miles; leave it out for km. Every point the tool returned goes in `points`: its `row` and `col`, `latitude` as `lat`, `longitude` as `lng`, `rank` (`null` when the business was not found there) and `topResult.title` as `top`. Leave out a point whose search failed (`error: true`, or `status: "failed"`); the viewer shows that keyword as "search failed" there. One entry in `keywords` per grid you ran, all with the same center and spacing. The block is data: no comments, no trailing commas, nothing computed.
 
 ## Guardrails
 

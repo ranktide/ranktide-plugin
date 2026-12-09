@@ -120,6 +120,8 @@ GSC is the richest first-party signal: existing impressions, near-ranking terms,
 
 **Preferred: connect it natively.** On the project's Integrations page, connect Google Search Console and pull live data with `get_search_console_performance`. If the user has already connected a Google account there, you can pick the property yourself: `list_search_console_sites` shows what each connected account can see, and `set_search_console_site` binds one to the project (`list_google_analytics_properties` / `set_google_analytics_property` do the same for GA4). Once connected, the agent reads it directly in `keyword-research` and `keyword-clustering` — no manual files to maintain.
 
+**Bing too, when the Bing tools are listed.** Bing Webmaster Tools gives the same kind of first-party data for Bing. Call `list_bing_sites`: it shows the project's Bing connection and the sites on any Bing account the user has added on the Integrations page. To connect one, pass a verified site and its `credentialId` to `set_bing_site`; the first import runs in the background and usually takes a few minutes. Adding the Bing account itself (an API key or Microsoft sign-in) happens in the app, at the link the tool returns.
+
 **Fallback (if Google can't be connected, or the user prefers files):** ask the user to export CSVs from Search Console into a local working folder (see step 9).
 
 Recommended exports:

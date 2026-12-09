@@ -3,7 +3,7 @@
   "name": "io.ranktide/seo",
   "title": "Ranktide",
   "description": "Research keywords, track rankings, audit sites, and measure SEO and AI visibility.",
-  "version": "1.0.37",
+  "version": "1.0.41",
   "websiteUrl": "https://ranktide.io",
   "remotes": [
     { "type": "streamable-http", "url": "https://app.ranktide.io/mcp" }
