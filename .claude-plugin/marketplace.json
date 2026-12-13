@@ -1,0 +1,17 @@
+{
+  "name": "ranktide",
+  "owner": {
+    "name": "Ranktide",
+    "email": "support@ranktide.io",
+    "url": "https://ranktide.io"
+  },
+  "description": "Ranktide's official Claude Code plugin marketplace.",
+  "plugins": [
+    {
+      "name": "ranktide",
+      "source": "./plugins/ranktide",
+      "description": "Keyword research, rank tracking, site audits, backlinks and AI visibility data for your agent. Free plan with 1,000 credits; paid plans from $19 a month.",
+      "category": "SEO"
+    }
+  ]
+}

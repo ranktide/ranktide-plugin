@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ranktide": {
+      "type": "http",
+      "url": "https://app.ranktide.io/mcp"
+    }
+  }
+}

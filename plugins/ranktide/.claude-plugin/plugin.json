@@ -1,0 +1,26 @@
+{
+  "name": "ranktide",
+  "displayName": "Ranktide",
+  "version": "1.0.41",
+  "description": "Research keywords and competitors, audit sites, compare draft content, track rankings and AI visibility, and use connected Search Console data from your AI assistant.",
+  "author": {
+    "name": "Ranktide",
+    "email": "support@ranktide.io",
+    "url": "https://ranktide.io"
+  },
+  "homepage": "https://ranktide.io",
+  "repository": "https://github.com/ranktide/ranktide-plugin",
+  "privacyPolicyUrl": "https://ranktide.io/privacy",
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "keyword-research",
+    "serp",
+    "site-audit",
+    "backlinks",
+    "search-console",
+    "rank-tracking",
+    "local-seo",
+    "ai-visibility"
+  ]
+}
