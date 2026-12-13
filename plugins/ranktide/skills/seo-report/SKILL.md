@@ -73,7 +73,7 @@ Only publish when the user explicitly requests public sharing in their prompt or
 
 After saving, call `set_report_sharing` with the same `projectId`, the returned `reportId`, and `public: true` if publication was requested. Return its `shareUrl` as the report link and say that anyone with the link can read it without an account. To retrieve an existing public link, call `get_report`; `report.shareUrl` is null when private or sharing is unavailable. To make a report private on request, call `set_report_sharing` with `public: false`. Re-enabling later creates a new link.
 
-Public sharing is available only on hosted Ranktide. If the tool is unavailable or sharing fails, keep the saved app `url`, explain that public sharing was not completed, and point to the report's Share control when available. Never present the app URL as a public link.
+Public sharing is available only on hosted Ranktide. If the tool is unavailable or sharing fails, keep the saved report's app link, explain that public sharing was not completed, and point to the report's Share control when available. Never present the app URL as a public link.
 
 ## After you save
 

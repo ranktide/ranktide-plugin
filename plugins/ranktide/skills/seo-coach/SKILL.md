@@ -101,7 +101,7 @@ Want to go deeper?
 
 - `seo-project-setup`: verifies MCP, interviews the user about scope, goals, positioning, competitors, and key pages, and saves it all to the project's shared context. Also connects Google Search Console (or imports GSC exports).
 - `seo-audit`: audits a site and explains material SEO problems, worthwhile improvements, and their likely effects on traffic and the business. A useful starting point when you have an existing site and want to understand what is worth improving.
-- `apply-fixes`: pulls approved SEO fixes from the project's Fix Queue, applies them cleanly on a git branch in your repository, and logs each change back to Ranktide for verification.
+- `apply-fixes`: pulls approved SEO fixes from the project's Fix Queue, applies them cleanly on a git branch in your repo, and logs each change back to Ranktide for verification.
 - `content-refresh`: identifies what a page is missing and checks suggested edits against a recent live grade before publication.
 - `ai-visibility-audit`: turns AI answer evidence and the pages cited instead of the brand into one to three changes most likely to get it mentioned or cited.
 - `ai-prompt-research`: finds questions people ask about a market, with ChatGPT's answers and the domains they cite, and suggests which to track. Research only.

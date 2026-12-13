@@ -21,12 +21,6 @@ The plugin includes fourteen skills for SEO workflows, plus the hosted Ranktide 
 Use the [agent setup guide](https://ranktide.io/docs/agent-setup) for your app.
 The first time your agent uses a Ranktide tool, follow the sign-in prompt to connect your workspace. You don't need an API key.
 
-In Claude Code, install the plugin from this marketplace:
-
-```text
-/plugin install ranktide --marketplace ranktide/ranktide-plugin
-```
-
 To check the connection without using credits, ask: "Use Ranktide to check my connection and list my projects."
 
 ## Plans
@@ -68,7 +62,6 @@ The plugin connects to Ranktide. Skills can use your client’s web search or br
 - [Ranktide](https://ranktide.io)
 - [Documentation](https://ranktide.io/docs)
 - [MCP documentation](https://ranktide.io/docs/mcp)
-- [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.ranktide%2Fseo/versions/latest)
 - [Privacy policy](https://ranktide.io/privacy)
 - [Terms](https://ranktide.io/terms)
 - [Support](https://ranktide.io/support)

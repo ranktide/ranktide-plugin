@@ -82,7 +82,7 @@ Use `get_serp_results` in batches for the most relevant patterns. Send at most 1
 6. Filter prospects:
    - Keep topical relevance and editorial pages.
    - Prioritize articles, directories, resource pages, comparisons, statistics pages, templates, and curated lists.
-   - Deprioritize homepages, login pages, thin affiliate pages, spam, unrelated forums, and direct competitors unless a comparison angle is valid.
+   - Deprioritize home pages, login pages, thin affiliate pages, spam, unrelated forums, and direct competitors unless a comparison angle is valid.
 7. For each good prospect, define the outreach angle:
    - Broken/missing resource
    - Better current data

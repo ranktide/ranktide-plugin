@@ -1,6 +1,6 @@
 ---
 name: apply-fixes
-description: "Pull approved SEO fixes from Ranktide's Fix Queue, apply them on a git branch in the website repository, verify the diff, and mark each fix applied with optional IndexNow submission. Use when asked to apply Ranktide fixes, work through the approved fix queue, or ship drafted titles, meta descriptions, JSON-LD, or internal links."
+description: "Pull approved SEO fixes from Ranktide's Fix Queue, apply them on a git branch in the website repo, verify the diff, and mark each fix applied with optional IndexNow submission. Use when asked to apply Ranktide fixes, work through the approved fix queue, or ship drafted titles, meta descriptions, JSON-LD, or internal links."
 ---
 
 # Apply Approved Ranktide Fixes
@@ -28,7 +28,7 @@ Use this skill inside a website's codebase (Next.js, Astro, Remix, TanStack Star
 
 ## Workflow
 
-### 1. Inspect the approved queue and repository
+### 1. Inspect the approved queue and repo
 
 1. Call `list_approved_fixes` for the project and group the returned items by `pageUrl`.
 2. Check git status (`git status --short`). If there are unrelated uncommitted changes, warn the user before editing.
@@ -37,7 +37,7 @@ Use this skill inside a website's codebase (Next.js, Astro, Remix, TanStack Star
 ### 2. Locate the exact source file for each `pageUrl`
 
 For each `pageUrl` in the approved queue:
-- Map the URL path to its route, template, MDX frontmatter, CMS schema, or metadata config in the repository.
+- Map the URL path to its route, template, MDX frontmatter, CMS schema, or metadata config in the repo.
 - Compare the current value in the codebase against `beforeValue`. If the codebase has already diverged significantly from `beforeValue` or the file cannot be located unambiguously, skip that fix and list it under **Needs manual review** instead of guessing.
 - If the codebase already matches `approvedValue`, an earlier run applied it and it is waiting to go live: don't edit it again, and report it in step 5 once it is live.
 
@@ -53,7 +53,7 @@ Do not invent new facts, prices, or claims beyond `approvedValue`.
 
 ### 4. Verify locally and review the diff
 
-1. Run the repository's typecheck, lint, or build command (whichever is available and fast) to confirm nothing broke.
+1. Run the repo's typecheck, lint, or build command (whichever is available and fast) to confirm nothing broke.
 2. Show the user a concise per-page summary of the diff (files changed, before -> after, and any skipped fixes with reasons).
 3. Commit the changes on the branch with a clear commit message (or leave staged if the user prefers to inspect first). Do not push or open a PR unless asked.
 
