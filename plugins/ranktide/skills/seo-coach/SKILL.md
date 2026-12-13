@@ -123,11 +123,9 @@ Explain the difference between data sources:
 - Bing Webmaster Tools (when the Bing tools are listed and Bing is connected) is the same kind of first-party data for Bing: `get_bing_search_performance` for clicks, queries and pages (with `compareGoogle` to see where the two engines differ) and `get_bing_crawl_health` for the pages Bing can't crawl. Also free.
 - Web search can find current market context, recent pages, reviews, docs, social profiles, and contact paths outside Ranktide.
 - Browser/page scraping can extract page copy, headings, author names, contact links, schema, and content structure.
-- Project context (`get_project_context` / `update_project_context`) is the project's shared memory: business, goal, positioning, writing preferences, competitors, key pages, and a research log. It is free, every skill reads it, and the user can edit it on the project's Project context page, under Project settings.
+- Project context (`get_project_context` / `update_project_context`) holds the project's saved details: business, goal, positioning, writing preferences, competitors, key pages, and a research log. It is free, every skill reads it, and the user can edit it on the project's Project context page, under Project settings.
 - Local files are for file work: GSC CSVs, crawls, and drafts.
 - Reports are where finished work lives: each workflow saves its deliverable to the project's Reports page as an HTML page anyone on the team can open and print. Before starting a workflow, call `list_reports` to see what already exists and point the user at it instead of re-running research they already paid for.
-
-Encourage the user to keep project knowledge in project context rather than in a local file, so it follows them across sessions and agents.
 
 ## Coaching patterns
 
